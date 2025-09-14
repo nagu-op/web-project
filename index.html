@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portfolio | pubg pro</title>
+  <meta name="description" content="Portfolio of a CS student and frontend developer building data-driven apps with Flask, Supabase, and Python." />
+  <style>
+    /* =========================
+       THEME & RESET
+    ==========================*/
+    :root {
+      --bg: #0b0f14;
+      --bg-soft: #0f141b;
+      --text: #e6ebf0;
+      --muted: #90a0b7;
+      --card: #121821;
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --ring: rgba(124,92,255,.35);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    .light {
+      --bg: #f6f8fb;
+      --bg-soft: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --card: #ffffff;
+      --accent: #6b5cff;
+      --accent-2: #06b6d4;
+      --ring: rgba(99,102,241,.25);
+      --shadow: 0 10px 24px rgba(2,6,23,.08);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 90% -10%, rgba(124,92,255,.18), transparent 70%),
+                  radial-gradient(900px 600px at -10% 10%, rgba(34,211,238,.15), transparent 60%),
+                  var(--bg);
+      line-height: 1.6;
+      letter-spacing: 0.2px;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .container { width: min(1100px, 92vw); margin: 0 auto; }
+
+    /* =========================
+       NAVBAR
+    ==========================*/
+    header {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: saturate(140%) blur(8px);
+      background: linear-gradient(to bottom, rgba(15,20,27,.85), rgba(15,20,27,.35));
+      border-bottom: 1px solid rgba(124,92,255,.15);
+    }
+    .nav { display:flex; align-items:center; justify-content:space-between; padding: 14px 0; }
+    .brand { display:flex; gap:10px; align-items:center; font-weight:700; }
+    .brand .logo { width:34px; height:34px; display:grid; place-items:center; border-radius:12px; background:
+      conic-gradient(from 210deg, var(--accent), var(--accent-2)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
+    nav ul { list-style:none; display:flex; gap: 18px; padding:0; margin:0; }
+    nav a { padding:8px 12px; border-radius:10px; color: var(--muted); }
+    nav a:hover { color: var(--text); background: rgba(124,92,255,.12); }
+    .nav-cta { display:flex; gap:10px; align-items:center; }
+    .btn { padding:10px 14px; border:1px solid rgba(124,92,255,.25); border-radius:12px; background: linear-gradient(180deg, rgba(124,92,255,.18), rgba(124,92,255,.05)); box-shadow: var(--shadow); color: var(--text); }
+    .btn:hover { transform: translateY(-1px); }
+    .icon { width:20px; height:20px; display:inline-block; vertical-align:middle; }
+    .theme-toggle { cursor:pointer; padding:10px; border-radius:12px; border:1px solid rgba(124,92,255,.25); background: var(--card); }
+
+    /* =========================
+       HERO
+    ==========================*/
+    .hero { position:relative; overflow: clip; }
+    .hero-inner { display:grid; grid-template-columns: 1.4fr 1fr; gap:36px; align-items:center; padding: 64px 0 40px; }
+    .kudos { display:flex; gap:12px; align-items:center; color: var(--muted); font-size: 14px; }
+    .badge { padding:6px 10px; font-size:12px; border:1px solid rgba(124,92,255,.3); border-radius: 999px; background: rgba(124,92,255,.08); }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height:1.1; margin: 10px 0 12px; letter-spacing: -0.5px; }
+    .lead { font-size: clamp(16px, 2vw, 20px); color: var(--muted); margin-bottom: 22px; }
+    .hero-cta { display:flex; gap:12px; flex-wrap: wrap; }
+    .pill { padding:12px 16px; border-radius: 999px; font-weight:600; border:1px solid rgba(124,92,255,.35); background: linear-gradient(180deg, rgba(124,92,255,.22), rgba(124,92,255,.06)); }
+    .pill.secondary { background: linear-gradient(180deg, rgba(34,211,238,.2), rgba(34,211,238,.06)); border-color: rgba(34,211,238,.4); }
+    .hero-art { position:relative; height: 420px; border-radius: var(--radius); background: linear-gradient(120deg, rgba(124,92,255,.12), rgba(34,211,238,.08)); border:1px solid rgba(124,92,255,.2); box-shadow: var(--shadow); overflow:hidden; }
+    .blob { position:absolute; filter: blur(26px); opacity:.7; mix-blend-mode: screen; animation: float 10s ease-in-out infinite; }
+    .b1 { width: 340px; height: 340px; background: radial-gradient(circle at 30% 30%, var(--accent), transparent 60%); top: -50px; left: -30px; }
+    .b2 { width: 280px; height: 280px; background: radial-gradient(circle at 70% 70%, var(--accent-2), transparent 60%); bottom: -40px; right: -20px; animation-delay: -2s; }
+    .gridlines::before{ content:""; position:absolute; inset:0; background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px); background-size: 38px 38px; mask-image: radial-gradient(circle at 30% 20%, black, transparent 70%); }
+    @keyframes float { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-14px);} }
+
+    /* =========================
+       SECTIONS & CARDS
+    ==========================*/
+    section { padding: 64px 0; }
+    .section-title { font-size: clamp(24px, 3vw, 34px); margin: 0 0 18px; }
+    .section-sub { color: var(--muted); margin-bottom: 28px; }
+    .grid { display:grid; gap: 18px; }
+    .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 900px){ .hero-inner{ grid-template-columns: 1fr; } .grid.cols-3{ grid-template-columns: 1fr; } .grid.cols-2{ grid-template-columns: 1fr; } }
+    .card { position:relative; background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(124,92,255,.2); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); overflow:hidden; transition: transform .25s ease, box-shadow .25s ease; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+    .card .title { font-weight: 700; margin: 6px 0 6px; font-size: 18px; }
+    .meta { font-size: 12px; color: var(--muted); }
+    .tags { display:flex; flex-wrap:wrap; gap:8px; margin-top: 10px; }
+    .tag { font-size: 12px; padding:6px 10px; border-radius: 999px; border:1px solid rgba(124,92,255,.25); background: rgba(124,92,255,.08); }
+    .chip { display:inline-flex; align-items:center; gap:6px; padding: 8px 10px; border-radius: 999px; border:1px solid rgba(124,92,255,.25); background: var(--card); color: var(--muted); }
+    .toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom: 16px; }
+    .search { flex:1; display:flex; gap:10px; align-items:center; background: var(--card); padding:10px 14px; border-radius: 12px; border:1px solid rgba(124,92,255,.25); }
+    input[type="search"]{ all:unset; flex:1; color: var(--text); }
+
+    /* =========================
+       TIMELINE
+    ==========================*/
+    .timeline { position:relative; padding-left: 20px; }
+    .timeline::before{ content:""; position:absolute; left:7px; top:0; bottom:0; width:2px; background: linear-gradient(var(--accent), transparent); opacity:.6; }
+    .t-item { position:relative; padding: 12px 0 12px 18px; }
+    .t-item::before{ content:""; position:absolute; left:-2px; top:17px; width:10px; height:10px; border-radius:50%; background: var(--accent-2); box-shadow: 0 0 0 4px rgba(34,211,238,.15); }
+
+    /* =========================
+       FOOTER
+    ==========================*/
+    footer { padding: 36px 0 64px; border-top: 1px solid rgba(124,92,255,.18); color: var(--muted); }
+
+    /* =========================
+       REVEAL ANIMATIONS
+    ==========================*/
+    [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+    [data-reveal].is-visible { opacity: 1; transform: none; }
+
+    /* =========================
+       MICRO INTERACTIONS
+    ==========================*/
+    .tilt { transform-style: preserve-3d; }
+    .tilt .title { transform: translateZ(20px); }
+    .hotline { position:fixed; right:14px; bottom:14px; display:flex; gap:10px; align-items:center; background: linear-gradient(180deg, rgba(34,211,238,.18), rgba(34,211,238,.06)); border:1px solid rgba(34,211,238,.35); padding:10px 14px; border-radius: 14px; box-shadow: var(--shadow); }
+    .hotline a { font-weight:700; }
+  </style>
+</head>
+<body>
+  <!-- ========================= NAV ========================= -->
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <a href="#" aria-label="Home">pubg pro</a>
+      </div>
+      <nav aria-label="Primary">
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#skills">Skills</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="nav-cta">
+        <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme">🌙</button>
+        <a class="btn" href="#projects">View Work</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================= HERO ========================= -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div>
+        <div class="kudos" data-reveal>
+          <span class="badge">Frontend · Data Apps · Flask</span>
+          <span class="chip">India · IST (UTC+5:30)</span>
+        </div>
+        <h1 data-reveal style="transition-delay:.05s">Building clean UIs and data‑driven apps.</h1>
+        <p class="lead" data-reveal style="transition-delay:.1s">CS student and frontend developer. I connect slick interfaces to real data using Flask, Supabase, and Python—focusing on dashboards, auth, and forecasting workflows.</p>
+        <div class="hero-cta" data-reveal style="transition-delay:.15s">
+          <a class="pill" href="#projects">Explore Projects →</a>
+          <a class="pill secondary" href="#contact">Hire Me</a>
+        </div>
+      </div>
+      <div class="hero-art gridlines" aria-hidden="true">
+        <div class="blob b1"></div>
+        <div class="blob b2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= ABOUT ========================= -->
+  <section id="about">
+    <div class="container">
+      <h2 class="section-title" data-reveal>About</h2>
+      <p class="section-sub" data-reveal style="max-width: 70ch">I enjoy turning complex product requirements into simple, delightful experiences. Recent work: modernizing Flask frontends, wiring Supabase auth, and building dashboards that make forecasting and sales analysis actually usable.</p>
+      <div class="grid cols-3">
+        <div class="card tilt" data-reveal>
+          <div class="meta">Specialty</div>
+          <div class="title">Frontend for Data Products</div>
+          <p class="meta">Dashboards · Auth · CSV/SQL flows · Clean UX</p>
+        </div>
+        <div class="card tilt" data-reveal style="transition-delay:.05s">
+          <div class="meta">Focus</div>
+          <div class="title">Flask + Supabase</div>
+          <p class="meta">Email auth, SQL fetching, secure routes, search, export</p>
+        </div>
+        <div class="card tilt" data-reveal style="transition-delay:.1s">
+          <div class="meta">Also</div>
+          <div class="title">Streamlit · JS · Python</div>
+          <p class="meta">Fast prototypes, clean HTML/CSS, no-nonsense design</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= SKILLS ========================= -->
+  <section id="skills">
+    <div class="container">
+      <h2 class="section-title" data-reveal>Skills</h2>
+      <p class="section-sub" data-reveal>Core tech I use day‑to‑day.</p>
+      <div class="grid cols-3">
+        <div class="card" data-reveal>
+          <div class="title">Frontend</div>
+          <div class="tags">
+            <span class="tag">HTML5</span>
+            <span class="tag">CSS3</span>
+            <span class="tag">JavaScript</span>
+            <span class="tag">Responsive UI</span>
+            <span class="tag">Animations</span>
+          </div>
+        </div>
+        <div class="card" data-reveal style="transition-delay:.05s">
+          <div class="title">Backend & Data</div>
+          <div class="tags">
+            <span class="tag">Flask</span>
+            <span class="tag">Supabase (Auth/SQL)</span>
+            <span class="tag">Postgres</span>
+            <span class="tag">APIs</span>
+            <span class="tag">Pandas</span>
+          </div>
+        </div>
+        <div class="card" data-reveal style="transition-delay:.1s">
+          <div class="title">Workflow</div>
+          <div class="tags">
+            <span class="tag">Git/GitHub</span>
+            <span class="tag">Issue Boards</span>
+            <span class="tag">Code Reviews</span>
+            <span class="tag">Docs</span>
+            <span class="tag">Testing</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= PROJECTS ========================= -->
+  <section id="projects">
+    <div class="container">
+      <h2 class="section-title" data-reveal>Projects</h2>
+      <p class="section-sub" data-reveal>Handpicked work based on your chat history: Flask dashboards, Supabase auth, booking flows, and forecasting tools. Use the filters to explore.</p>
+
+      <div class="toolbar">
+        <div class="search" role="search">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7" stroke-width="2"/><line x1="21" y1="21" x2="16.65" y2="16.65" stroke-width="2"/></svg>
+          <input id="searchInput" type="search" placeholder="Search projects, e.g. Supabase, Flask, Dashboard…" />
+        </div>
+        <div class="filters" aria-label="Project filters" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="chip" data-filter="all">All</button>
+          <button class="chip" data-filter="Frontend">Frontend</button>
+          <button class="chip" data-filter="Flask">Flask</button>
+          <button class="chip" data-filter="Supabase">Supabase</button>
+          <button class="chip" data-filter="Data">Data</button>
+        </div>
+      </div>
+
+      <div id="projectGrid" class="grid cols-3">
+        <!-- Cards injected by JS from projectData -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= FEATURED CASE STUDY ========================= -->
+  <section id="case-study">
+    <div class="container">
+      <h2 class="section-title" data-reveal>Case Study · Textile Demand Forecasting</h2>
+      <p class="section-sub" data-reveal>A 5‑month pipeline to track trends and forecast stock needs for a textile company. I designed a Flask dashboard that pulls sales from Supabase (<code>sales</code> table), adds forecasting views, and ships with CSV export + search.</p>
+      <div class="grid cols-2">
+        <div class="card" data-reveal>
+          <div class="title">Problem → Outcome</div>
+          <ul class="meta">
+            <li>Slow insight cycle for distributors and shops.</li>
+            <li>Solution: unified dashboard (Sales, Forecasts, Add/Remove Items).</li>
+            <li>Result: faster planning; cleaner data flow from Postgres → Flask UI.</li>
+          </ul>
+          <div class="tags">
+            <span class="tag">Flask</span>
+            <span class="tag">Supabase SQL</span>
+            <span class="tag">Auth</span>
+            <span class="tag">Forecasting</span>
+          </div>
+        </div>
+        <div class="card" data-reveal style="transition-delay:.05s">
+          <div class="title">Highlights</div>
+          <ul class="meta">
+            <li>Email auth gate before data fetch.</li>
+            <li>Dashboard tabs: Sales Details, Forecasting.</li>
+            <li>Search + CSV export; professional left‑panel layout.</li>
+          </ul>
+          <div class="tags">
+            <span class="tag">UI polish</span>
+            <span class="tag">Accessibility</span>
+            <span class="tag">Responsive</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= EXPERIENCE ========================= -->
+  <section id="experience">
+    <div class="container">
+      <h2 class="section-title" data-reveal>Experience & Milestones</h2>
+      <div class="timeline">
+        <div class="t-item" data-reveal>
+          <div class="title">Flask + Supabase Authentication</div>
+          <div class="meta">Login → Dashboard redirect with welcome message; protected fetch from <code>sales</code>.</div>
+        </div>
+        <div class="t-item" data-reveal style="transition-delay:.05s">
+          <div class="title">Bus Ticket Booking Flow</div>
+          <div class="meta">Single‑page prototype: user form → seats dropdown/iframe → payload to seats page.</div>
+        </div>
+        <div class="t-item" data-reveal style="transition-delay:.1s">
+          <div class="title">Streamlit × Supabase SQL</div>
+          <div class="meta">Shifted from Excel uploads to direct SQL reads for analysis.</div>
+        </div>
+        <div class="t-item" data-reveal style="transition-delay:.15s">
+          <div class="title">GitHub Collaboration</div>
+          <div class="meta">Two‑person workflow: issues, branches, PR reviews, and project boards.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= CONTACT ========================= -->
+  <section id="contact">
+    <div class="container">
+      <h2 class="section-title" data-reveal>Contact</h2>
+      <p class="section-sub" data-reveal>Interested in a project or collaboration? Reach out.</p>
+      <div class="grid cols-2">
+        <div class="card" data-reveal>
+          <div class="title">Email</div>
+          <p class="meta"><a href="mailto:you@example.com">you@example.com</a> · Replies within a day</p>
+          <div class="tags"><span class="tag">Freelance</span><span class="tag">Internships</span><span class="tag">Collabs</span></div>
+        </div>
+        <div class="card" data-reveal style="transition-delay:.05s">
+          <div class="title">Resume</div>
+          <p class="meta">One‑pager with skills, education, and selected work.</p>
+          <button class="pill" id="downloadCV">Download Resume</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+        <div>© <span id="year"></span> pubg pro • Built with vanilla HTML/CSS/JS</div>
+        <div style="display:flex; gap:10px;">
+          <a class="chip" href="#projects" aria-label="Skip to projects">Projects</a>
+          <a class="chip" href="#contact" aria-label="Skip to contact">Contact</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <a class="hotline" href="tel:+910000000000" aria-label="Call now">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.08 4.18 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.72c.12.9.3 1.78.57 2.63a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.45-1.03a2 2 0 0 1 2.11-.45c.85.27 1.73.45 2.63.57A2 2 0 0 1 22 16.92z" stroke-width="2"/></svg>
+    <span>Let's talk</span>
+  </a>
+
+  <script>
+    // =========================
+    // DATA: Projects based on your history
+    // =========================
+    const projectData = [
+      {
+        title: "Flask Dashboard with Supabase Auth",
+        about: "Email auth → dashboard redirect, welcome message, and protected fetch from 'sales' table.",
+        tags: ["Flask","Supabase","Frontend","Data"],
+        meta: "Auth • Dashboard • CSV export • Search",
+      },
+      {
+        title: "Textile Demand Forecasting Platform",
+        about: "5‑month prep pipeline: trend analysis, forecasting views, and stock planning for distributors/shops.",
+        tags: ["Data","Flask","Supabase","Frontend"],
+        meta: "Forecasts • Sales insights • Clean UI",
+      },
+      {
+        title: "Streamlit × Supabase SQL Migration",
+        about: "Switched from Excel uploads to direct SQL reads in Streamlit for live analysis.",
+        tags: ["Data","Streamlit","Supabase"],
+        meta: "SQL • Real‑time • Simpler UX",
+      },
+      {
+        title: "Bus Ticket Booking UI Flow",
+        about: "Single‑page form → seat selection (iframe/dropdown) → passes passenger count and trip details.",
+        tags: ["Frontend","JS"],
+        meta: "Prototype • Routing • Inputs",
+      },
+      {
+        title: "Login Page + Supabase (Frontend)",
+        about: "Responsive login connected to Supabase auth for credential validation.",
+        tags: ["Frontend","Supabase"],
+        meta: "Auth • Validation • Redirects",
+      },
+      {
+        title: "Flask Dashboard Polish",
+        about: "Professional left panel, dynamic tabs (Sales/Forecasting), and visual clean‑up with Bootstrap‑like styling.",
+        tags: ["Frontend","Flask"],
+        meta: "UI polish • Accessibility • Responsive",
+      },
+      {
+        title: "Collab Workflow for 2‑Person Project",
+        about: "GitHub features: branches, PRs, issues, project boards, code reviews.",
+        tags: ["Workflow","Frontend"],
+        meta: "GitHub • Teamwork • CI",
+      },
+      {
+        title: "Apology Micro‑site \"Sorry ❤️\"",
+        about: "Playful single‑file HTML/CSS page with mobile‑first animations.",
+        tags: ["Frontend","Micro‑site"],
+        meta: "CSS animations • Mobile • A11y",
+      },
+    ];
+
+    // =========================
+    // RENDER: Projects
+    // =========================
+    const grid = document.getElementById('projectGrid');
+    function renderProjects(list){
+      grid.innerHTML = list.map((p, idx) => `
+        <article class="card tilt" data-reveal style="transition-delay:${(idx%3)*0.05}s" data-tags="${p.tags.join(' ')}">
+          <div class="meta">${p.meta}</div>
+          <div class="title">${p.title}</div>
+          <p class="meta">${p.about}</p>
+          <div class="tags">${p.tags.map(t=>`<span class='tag'>${t}</span>`).join('')}</div>
+        </article>
+      `).join('');
+      attachTilt();
+      observeReveal();
+    }
+    renderProjects(projectData);
+
+    // =========================
+    // SEARCH + FILTER
+    // =========================
+    const searchInput = document.getElementById('searchInput');
+    const filterBtns = document.querySelectorAll('[data-filter]');
+    let activeFilter = 'all';
+
+    function filterProjects(){
+      const q = (searchInput.value || '').toLowerCase();
+      const cards = [...document.querySelectorAll('#projectGrid .card')];
+      cards.forEach(card => {
+        const text = card.textContent.toLowerCase();
+        const tags = card.getAttribute('data-tags').toLowerCase();
+        const matchText = text.includes(q);
+        const matchFilter = activeFilter === 'all' || tags.includes(activeFilter.toLowerCase());
+        card.style.display = (matchText && matchFilter) ? '' : 'none';
+      });
+    }
+    searchInput.addEventListener('input', filterProjects);
+    filterBtns.forEach(btn => btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.filter;
+      filterBtns.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      filterProjects();
+    }));
+
+    // =========================
+    // THEME TOGGLE
+    // =========================
+    const themeToggle = document.getElementById('themeToggle');
+    function setTheme(mode){
+      if(mode === 'light') document.documentElement.classList.add('light');
+      else document.documentElement.classList.remove('light');
+      localStorage.setItem('theme', mode);
+      themeToggle.textContent = mode === 'light' ? '🌞' : '🌙';
+    }
+    const saved = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    setTheme(saved);
+    themeToggle.addEventListener('click', () => setTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light'));
+
+    // =========================
+    // INTERSECTION REVEAL
+    // =========================
+    function observeReveal(){
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('is-visible'); } });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('[data-reveal]').forEach(el => obs.observe(el));
+    }
+    observeReveal();
+
+    // =========================
+    // TILT EFFECT
+    // =========================
+    function attachTilt(){
+      const els = document.querySelectorAll('.tilt');
+      els.forEach(el => {
+        let rect;
+        function onMove(e){
+          rect = rect || el.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          el.style.transform = `perspective(700px) rotateX(${(-y*6).toFixed(2)}deg) rotateY(${(x*6).toFixed(2)}deg)`;
+        }
+        function onLeave(){ el.style.transform = 'perspective(700px) rotateX(0) rotateY(0)'; rect = null; }
+        el.addEventListener('mousemove', onMove);
+        el.addEventListener('mouseleave', onLeave);
+      });
+    }
+    attachTilt();
+
+    // =========================
+    // RESUME DOWNLOAD (data URI)
+    // =========================
+    document.getElementById('downloadCV').addEventListener('click', () => {
+      const text = `Name: pubg pro\nRole: Frontend & Data App Developer\nLocation: India (IST)\n\nSkills: HTML, CSS, JS, Flask, Supabase (Auth/SQL), Postgres, Python, Git/GitHub\n\nSelected Projects:\n- Flask Dashboard with Supabase Auth (sales table, CSV export, search)\n- Textile Demand Forecasting Platform (5‑month prep, forecasting views)\n- Streamlit × Supabase SQL Migration (no Excel uploads)\n- Bus Ticket Booking UI Flow (single‑page prototype)\n\nContact: you@example.com`;
+      const file = new Blob([text], { type: 'text/plain' });
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'pubgpro_resume.txt'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // =========================
+    // YEAR
+    // =========================
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
